@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
-require "inertia_rails/camelize_props"
+ENV["RAILS_ENV"] = "test"
+
+require_relative "dummy/config/environment"
+require "rspec/rails"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
@@ -8,6 +11,8 @@ RSpec.configure do |config|
 
   # Disable RSpec exposing methods globally on `Module` and `main`
   config.disable_monkey_patching!
+
+  config.infer_spec_type_from_file_location!
 
   config.expect_with :rspec do |c|
     c.syntax = :expect
