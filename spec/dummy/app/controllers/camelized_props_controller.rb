@@ -72,6 +72,26 @@ class CamelizedPropsController < ApplicationController
     }
   end
 
+  # Two pages of records, so that a second request returns something the first
+  # one did not.
+  MEDIA_PAGES = [
+    [{ media_id: 1, created_at: "2026-09-20" }],
+    [{ media_id: 2, created_at: "2026-09-21" }]
+  ].freeze
+
+  def scrolling
+    page = params.fetch(:page, 1).to_i
+
+    render inertia: "TestComponent", props: {
+      media_list: InertiaRails.scroll(
+        page_name: "page",
+        previous_page: (page - 1 if page > 1),
+        next_page: (page + 1 if page < MEDIA_PAGES.size),
+        current_page: page
+      ) { MEDIA_PAGES.fetch(page - 1, []) }
+    }
+  end
+
   SCROLL_METADATA = {
     page_name: "cursor",
     previous_page: nil,

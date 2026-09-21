@@ -13,5 +13,6 @@ Rails.application.routes.draw do
   get "camelized_props/merged" => "camelized_props#merged"
   get "camelized_props/deferred" => "camelized_props#deferred"
   get "camelized_props/rescued" => "camelized_props#rescued"
+  get "camelized_props/scrolling" => "camelized_props#scrolling"
   get "shared_props" => "shared_props#index"
 end
