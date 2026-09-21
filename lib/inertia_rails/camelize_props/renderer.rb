@@ -21,7 +21,7 @@ module InertiaRails
         return page if @camelized
 
         @camelized = true
-        @page = page.merge(props: camelize_page_props(page[:props]))
+        @page = Metadata.camelize(page).merge(props: camelize_page_props(page[:props]))
       end
 
       # The meta prop carries serialized meta tags rather than props, under a

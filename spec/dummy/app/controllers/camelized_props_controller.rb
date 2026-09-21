@@ -16,4 +16,41 @@ class CamelizedPropsController < ApplicationController
 
     render inertia: "TestComponent", props: { media_list: [] }
   end
+
+  def flashed
+    flash.now.inertia[:payment_completed] = "done"
+
+    render inertia: "TestComponent", props: { media_list: [] }
+  end
+
+  def merged
+    render inertia: "TestComponent", props: {
+      media_list: InertiaRails.scroll(SCROLL_METADATA) { [{ media_id: 1 }] },
+      chat_messages: InertiaRails.merge { [] },
+      new_arrivals: InertiaRails.merge(prepend: true) { [] },
+      user_settings: InertiaRails.deep_merge { {} },
+      blog_posts: InertiaRails.merge(match_on: :post_id) { [{ post_id: 1 }] }
+    }
+  end
+
+  def deferred
+    render inertia: "TestComponent", props: {
+      user_stats: InertiaRails.defer(group: "sidebar_group") { {} },
+      remembered_props: InertiaRails.once { {} },
+      keyed_props: InertiaRails.once(key: "a_key_of_its_own") { {} }
+    }
+  end
+
+  def rescued
+    render inertia: "TestComponent", props: {
+      revenue_report: InertiaRails.defer(rescue: true) { raise "the report could not be built" }
+    }
+  end
+
+  SCROLL_METADATA = {
+    page_name: "cursor",
+    previous_page: nil,
+    next_page: 2,
+    current_page: 1
+  }.freeze
 end
