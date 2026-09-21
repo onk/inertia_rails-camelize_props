@@ -5,9 +5,14 @@ require_relative "camelize_props/naming"
 require_relative "camelize_props/key_list"
 require_relative "camelize_props/metadata"
 require_relative "camelize_props/option"
+require_relative "camelize_props/controller"
 require_relative "camelize_props/props_resolver"
 require_relative "camelize_props/renderer"
 
 InertiaRails::CamelizeProps::Option.install
+ActiveSupport.on_load(:action_controller_base) do
+  InertiaRails::CamelizeProps::Controller.install(self)
+end
+
 InertiaRails::CamelizeProps::PropsResolver.install
 InertiaRails::CamelizeProps::Renderer.install

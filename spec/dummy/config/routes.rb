@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  post "props/create" => "props#create"
   get "props/plain" => "props#plain"
   get "camelized_props/plain" => "camelized_props#plain"
   get "camelized_props/meta_tagged" => "camelized_props#meta_tagged"
+  post "camelized_props/create" => "camelized_props#create"
+  post "camelized_props/echoed" => "camelized_props#echoed"
+  post "camelized_props/enumerated" => "camelized_props#enumerated"
+  post "camelized_props/expected" => "camelized_props#expected"
   get "camelized_props/flashed" => "camelized_props#flashed"
   get "camelized_props/merged" => "camelized_props#merged"
   get "camelized_props/deferred" => "camelized_props#deferred"

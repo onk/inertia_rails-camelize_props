@@ -17,6 +17,31 @@ class CamelizedPropsController < ApplicationController
     render inertia: "TestComponent", props: { media_list: [] }
   end
 
+  def create
+    permitted = params.require(:media_item).permit(:media_id, :created_at)
+
+    render inertia: "TestComponent", props: { media_list: [permitted.to_h] }
+  end
+
+  def echoed
+    render json: { keys: params.to_unsafe_h.keys }
+  end
+
+  def enumerated
+    render inertia: "TestComponent", props: {
+      media_list: params.require(:media_item).to_unsafe_h.keys
+    }
+  end
+
+  def expected
+    permitted = params.expect(media_item: [:media_id, { nested_things: [[:thing_name]] }])
+
+    render inertia: "TestComponent", props: {
+      media_list: [permitted.to_h],
+      first_thing_name: params.dig(:media_item, :nested_things, 0, :thing_name)
+    }
+  end
+
   def flashed
     flash.now.inertia[:payment_completed] = "done"
 
