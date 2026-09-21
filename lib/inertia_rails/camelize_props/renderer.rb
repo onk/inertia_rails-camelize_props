@@ -24,6 +24,15 @@ module InertiaRails
         @page = Metadata.camelize(page).merge(props: camelize_page_props(page[:props]))
       end
 
+      # The names a partial reload asked for are matched against the props by
+      # the resolver, which recognizes this list as holding client-side names.
+      def parse_header(name)
+        keys = super
+        return keys unless @configuration.camelize_props
+
+        KeyList.new(keys || [])
+      end
+
       # The meta prop carries serialized meta tags rather than props, under a
       # name Inertia Rails and the client both address directly.
       def camelize_page_props(props)
