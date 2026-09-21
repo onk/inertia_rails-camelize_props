@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
                      "and partial reload headers."
   spec.homepage = "https://github.com/onk/inertia_rails-camelize_props"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.2.0"
+  spec.required_ruby_version = ">= 3.4.0"
 
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
   spec.metadata["homepage_uri"] = spec.homepage
