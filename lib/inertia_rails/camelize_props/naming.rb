@@ -13,14 +13,14 @@ module InertiaRails
       # Preserves the String/Symbol type of the original, so that keys Inertia
       # Rails looks up by symbol keep matching after conversion.
       def self.key(name)
-        camelized = name.to_s.camelize(:lower)
+        camelized = camelize(name.to_s)
         name.is_a?(Symbol) ? camelized.to_sym : camelized
       end
 
       # Prop paths are dot separated ("user.first_name"), and each segment is a
       # name in its own right. Array indices camelize to themselves.
       def self.path(path)
-        path.to_s.split(".").map { |segment| segment.camelize(:lower) }.join(".")
+        path.to_s.split(".").map { |segment| camelize(segment) }.join(".")
       end
 
       # Other objects reach the client as their `as_json`, so that is what gets
@@ -37,6 +37,14 @@ module InertiaRails
           deep(value.as_json)
         end
       end
+
+      # `camelize` drops leading underscores and capitalizes what follows, so
+      # `_destroy` would go out as `Destroy` and come back as `destroy`.
+      def self.camelize(name)
+        prefix = name[/\A_*/]
+        prefix + name.delete_prefix(prefix).camelize(:lower)
+      end
+      private_class_method :camelize
     end
   end
 end
