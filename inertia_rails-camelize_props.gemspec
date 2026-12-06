@@ -34,4 +34,5 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "inertia_rails", ">= 3.22.0", "< 3.23"
+  spec.add_dependency "json", ">= 2.10"
 end
