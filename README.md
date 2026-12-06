@@ -70,14 +70,14 @@ What is left alone names no prop: the group a deferred prop is batched under, th
 
 ### Requests
 
-A frontend written in camelCase submits camelCase, so the parameters are renamed before the action runs:
+A frontend written in camelCase submits camelCase, so the body of a request is renamed before the action runs:
 
 ```ruby
 # the request arrives as { mediaItem: { mediaId: …, createdAt: … } }
 params.expect(media_item: [:media_id, :created_at])
 ```
 
-Only requests carrying `X-Inertia` are renamed.
+Only requests carrying `X-Inertia` are renamed. The query string keeps the names it arrived with, since the same URL comes back from a bookmark without `X-Inertia`. A name in the body that is not camelCase is dropped and logged as a warning, so the action is reached under one name only.
 
 The partial reload headers (`X-Inertia-Partial-Data`, `X-Inertia-Partial-Except`, `X-Inertia-Reset`, `X-Inertia-Except-Once-Props`) are matched against both the camelCase and the original name, so a frontend that still sends `media_list` keeps working.
 

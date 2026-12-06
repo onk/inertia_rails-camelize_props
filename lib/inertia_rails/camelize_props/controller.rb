@@ -2,9 +2,9 @@
 
 module InertiaRails
   module CamelizeProps
-    # Renames the parameters a request arrived with to the names the
-    # application declared, so that everything downstream — `permit`, `expect`,
-    # a nested form, a gem that reads `params` — sees what it expects.
+    # Renames the body a request arrived with to the names the application
+    # declared, so that everything downstream — `permit`, `expect`, a nested
+    # form, a gem that reads `params` — sees what it expects.
     #
     # Only requests that are part of the Inertia conversation are renamed. The
     # convention holds between this application and the frontend it handed its
@@ -12,11 +12,44 @@ module InertiaRails
     module Controller
       def self.install(controller = ::ActionController::Base)
         controller.before_action do
-          next unless inertia_configuration.camelize_props && request.inertia?
-
-          params.deep_transform_keys! { |key| key.to_s.underscore }
+          Controller.rename(request) if inertia_configuration.camelize_props && request.inertia?
         end
       end
+
+      # The query string is left alone, since the client writes it into the
+      # address bar and the same URL comes back from a bookmark without
+      # `X-Inertia`. Path parameters are named by the routes.
+      def self.rename(request)
+        request.request_parameters = underscore(request.request_parameters)
+        # `parameters` merges the body with the query string and the path
+        # parameters once, and keeps the result.
+        request.delete_header("action_dispatch.request.parameters")
+      end
+
+      # A name that is not camelCase is dropped, so the action is reached under
+      # one name only.
+      def self.underscore(parameters)
+        parameters.each_with_object(parameters.class.new) do |(name, value), renamed|
+          snake = name.to_s.underscore
+          if Naming.key(snake) == name.to_s
+            renamed[snake] = underscore_value(value)
+          else
+            Rails.logger&.warn(
+              "[inertia_rails-camelize_props] Dropped the parameter #{name}; send it as #{Naming.key(snake)}"
+            )
+          end
+        end
+      end
+      private_class_method :underscore
+
+      def self.underscore_value(value)
+        case value
+        when Hash then underscore(value)
+        when Array then value.map { |item| underscore_value(item) }
+        else value
+        end
+      end
+      private_class_method :underscore_value
     end
   end
 end
