@@ -13,14 +13,18 @@ RSpec.describe "reading the parameters a form submitted", type: :request do
     )
   end
 
-  it "still finds them under the names the application declared" do
-    post "/camelized_props/create",
-         params: { media_item: { media_id: 1, created_at: "2026-09-21" } },
+  it "drops the names that are not camelCase" do
+    post "/camelized_props/echoed", params: { media_item: { media_id: 1 }, mediaID: 1 }, headers: headers
+
+    expect(response.parsed_body["keys"]).not_to include("media_item", "media_id")
+  end
+
+  it "leaves the query string under the names it arrived with" do
+    post "/camelized_props/echoed?sortBy=name",
+         params: { mediaItem: { mediaId: 1 } },
          headers: headers
 
-    expect(response.parsed_body["props"]["mediaList"]).to eq(
-      [{ "mediaId" => "1", "createdAt" => "2026-09-21" }]
-    )
+    expect(response.parsed_body["keys"]).to include("sortBy", "media_item")
   end
 
   it "leaves parameters alone for a controller that did not ask for camelizing" do
