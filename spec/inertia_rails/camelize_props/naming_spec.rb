@@ -37,5 +37,17 @@ RSpec.describe InertiaRails::CamelizeProps::Naming do
     it "leaves values alone" do
       expect(described_class.deep({ media_list: "a_value" })).to eq({ mediaList: "a_value" })
     end
+
+    it "camelizes the keys of what an object serializes to" do
+      media = Struct.new(:media_id, :created_at).new(1, 2)
+
+      expect(described_class.deep({ media_list: [media] })).to eq({ mediaList: [{ "mediaId" => 1, "createdAt" => 2 }] })
+    end
+
+    it "leaves JSON to be embedded as it is alone" do
+      fragment = JSON::Fragment.new('{"media_id":1}')
+
+      expect(described_class.deep({ media: fragment })[:media]).to be(fragment)
+    end
   end
 end

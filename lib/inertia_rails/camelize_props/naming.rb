@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+require "active_support/core_ext/object/json"
 require "active_support/core_ext/string/inflections"
 
 module InertiaRails
@@ -21,14 +23,18 @@ module InertiaRails
         path.to_s.split(".").map { |segment| segment.camelize(:lower) }.join(".")
       end
 
+      # Other objects reach the client as their `as_json`, so that is what gets
+      # camelized. A JSON::Fragment is JSON to be embedded as it is.
       def self.deep(value)
         case value
         when Hash
           value.each_with_object({}) { |(name, nested), result| result[key(name)] = deep(nested) }
         when Array
           value.map { |item| deep(item) }
-        else
+        when String, Symbol, Numeric, true, false, nil, JSON::Fragment
           value
+        else
+          deep(value.as_json)
         end
       end
     end
