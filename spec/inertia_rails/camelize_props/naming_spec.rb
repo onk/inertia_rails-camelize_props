@@ -13,6 +13,10 @@ RSpec.describe InertiaRails::CamelizeProps::Naming do
     it "returns a symbol for a symbol" do
       expect(described_class.key(:media_list)).to eq(:mediaList)
     end
+
+    it "keeps leading underscores and camelizes the rest" do
+      expect(described_class.key("_record_id")).to eq("_recordId")
+    end
   end
 
   describe ".path" do
