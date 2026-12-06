@@ -40,6 +40,18 @@ RSpec.describe "reading the parameters a form submitted", type: :request do
     )
   end
 
+  it "keeps a JSON body out of the wrapper a controller of the same name would add" do
+    post "/media_items", params: { mediaItem: { mediaId: 1 } }, headers: headers, as: :json
+
+    expect(response.parsed_body.dig("props", "mediaList")).to eq([{ "mediaId" => 1 }])
+  end
+
+  it "wraps a flat JSON body under the names the application declared" do
+    post "/media_items", params: { mediaId: 1 }, headers: headers, as: :json
+
+    expect(response.parsed_body.dig("props", "mediaList")).to eq([{ "mediaId" => 1 }])
+  end
+
   it "renames them for code that never names them" do
     post "/camelized_props/enumerated",
          params: { mediaItem: { mediaId: 1, createdAt: "2026-09-21" } },

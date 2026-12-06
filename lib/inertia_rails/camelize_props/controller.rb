@@ -11,11 +11,28 @@ module InertiaRails
     # names to, and nowhere else.
     module Controller
       def self.install(controller = ::ActionController::Base)
-        controller.before_action do
-          next unless inertia_configuration.camelize_props && request.inertia?
+        controller.prepend(self)
+      end
 
-          params.deep_transform_keys! { |key| key.to_s.underscore }
-        end
+      # Runs ahead of `ParamsWrapper`, which wraps a JSON body in its own
+      # `process_action` under the name the application declared, so that it
+      # wraps the renamed parameters.
+      def self.rename(request)
+        request.request_parameters = underscore(request.request_parameters)
+        request.set_header("action_dispatch.request.parameters", underscore(request.parameters))
+        request.delete_header("action_dispatch.request.filtered_parameters")
+      end
+
+      def self.underscore(parameters)
+        parameters.deep_transform_keys { |key| key.to_s.underscore }
+      end
+      private_class_method :underscore
+
+      private
+
+      def process_action(...)
+        Controller.rename(request) if inertia_configuration.camelize_props && request.inertia?
+        super
       end
     end
   end
