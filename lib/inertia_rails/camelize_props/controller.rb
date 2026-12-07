@@ -10,6 +10,10 @@ module InertiaRails
     # convention holds between this application and the frontend it handed its
     # names to, and nowhere else.
     module Controller
+      # The request parameters before renaming, for whatever records the
+      # request as it was sent.
+      ORIGINAL_REQUEST_PARAMETERS = "inertia_rails_camelize_props.original_request_parameters"
+
       def self.install(controller = ::ActionController::Base)
         controller.prepend(self)
       end
@@ -18,7 +22,9 @@ module InertiaRails
       # address bar and the same URL comes back from a bookmark without
       # `X-Inertia`. Path parameters are named by the routes.
       def self.rename(request)
-        request.request_parameters = underscore(request.request_parameters)
+        original = request.request_parameters
+        request.set_header(ORIGINAL_REQUEST_PARAMETERS, original)
+        request.request_parameters = underscore(original)
         # `parameters` merges the body with the query string and the path
         # parameters once, and keeps the result.
         request.delete_header("action_dispatch.request.parameters")

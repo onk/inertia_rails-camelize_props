@@ -4,6 +4,7 @@ require_relative "camelize_props/version"
 require_relative "camelize_props/naming"
 require_relative "camelize_props/option"
 require_relative "camelize_props/controller"
+require_relative "camelize_props/devtools_body_capture"
 require_relative "camelize_props/flash"
 require_relative "camelize_props/props_resolver"
 require_relative "camelize_props/renderer"
@@ -16,3 +17,4 @@ end
 
 InertiaRails::CamelizeProps::PropsResolver.install
 InertiaRails::CamelizeProps::Renderer.install
+InertiaRails::CamelizeProps::DevtoolsBodyCapture.install
