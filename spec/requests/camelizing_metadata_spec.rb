@@ -51,7 +51,7 @@ RSpec.describe "camelizing the page metadata", type: :request do
   describe "rescued prop names" do
     it "camelizes the name of a prop that failed to resolve" do
       get "/camelized_props/rescued", headers: headers.merge(
-        "X-Inertia-Partial-Component" => "TestComponent", "X-Inertia-Partial-Data" => "revenue_report"
+        "X-Inertia-Partial-Component" => "TestComponent", "X-Inertia-Partial-Data" => "revenueReport"
       )
 
       expect(response.parsed_body).to include("rescuedProps" => %w[revenueReport])

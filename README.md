@@ -52,7 +52,7 @@ props: { user_profile: { display_name: "John Doe" } }
 "props": { "userProfile": { "displayName": "John Doe" } }
 ```
 
-That happens at every level, once the props have been resolved, so whatever a block returned is converted like anything else. The keys of the flash are converted too.
+That happens at every level. The keys of the flash are converted too.
 
 A page also names props outside of `props`, in the metadata that tells the client what to merge, what to fetch later and what it already holds. Those names are converted to match, which is what keeps those features working — an infinite scroll over `media_list` goes out as:
 
@@ -70,6 +70,8 @@ What is left alone names no prop: the group a deferred prop is batched under, th
 
 ### Requests
 
+The client sends back the names it was given, in the body of a request and in the partial reload headers.
+
 A frontend written in camelCase submits camelCase, so the body of a request is renamed before the action runs:
 
 ```ruby
@@ -79,14 +81,14 @@ params.expect(media_item: [:media_id, :created_at])
 
 Only requests carrying `X-Inertia` are renamed. The query string keeps the names it arrived with, since the same URL comes back from a bookmark without `X-Inertia`. A name in the body that is not camelCase is dropped and logged as a warning, so the action is reached under one name only.
 
-The partial reload headers (`X-Inertia-Partial-Data`, `X-Inertia-Partial-Except`, `X-Inertia-Reset`, `X-Inertia-Except-Once-Props`) are matched against both the camelCase and the original name, so a frontend that still sends `media_list` keeps working.
+The partial reload headers (`X-Inertia-Partial-Data`, `X-Inertia-Partial-Except`, `X-Inertia-Reset`, `X-Inertia-Except-Once-Props`) name props by the camelCase names they went out under, so the client sends them as it received them.
 
 ## Caveats
 
 - This gem patches private Inertia Rails internals, so an Inertia Rails upgrade may need a new release here.
 - A name with a digit straight after an underscore does not survive the round trip: `address_line_1` goes out as `addressLine1` and comes back as `address_line1`, since case cannot mark a word boundary in front of a digit. Name attributes without an underscore in front of a digit.
 - Every key is a name to be converted, so do not build keys out of user input. A value that needs arbitrary keys can go as a JSON string, or as an array of objects carrying the key as a field.
-- Remove any other case conversion: a key-renaming `prop_transformer`, which still runs before this one, or [inertia-caseshift](https://github.com/skryukov/inertia-caseshift) on the client.
+- Remove any other case conversion: a key-renaming `prop_transformer` or [inertia-caseshift](https://github.com/skryukov/inertia-caseshift) on the client.
 
 ## The problem
 
