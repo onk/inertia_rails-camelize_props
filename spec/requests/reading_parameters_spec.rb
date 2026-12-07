@@ -44,6 +44,20 @@ RSpec.describe "reading the parameters a form submitted", type: :request do
     )
   end
 
+  it "does not warn about the key ParamsWrapper would add to a JSON body" do
+    allow(Rails.logger).to receive(:warn).and_call_original
+
+    post "/media_items", params: { mediaItem: { mediaId: 1 } }, headers: headers, as: :json
+
+    expect(Rails.logger).not_to have_received(:warn).with(/Dropped the parameter/)
+  end
+
+  it "leaves a body that does not parse to the controller's rescue_from" do
+    post "/media_items", params: "{", headers: headers.merge("CONTENT_TYPE" => "application/json")
+
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
   it "renames them for code that never names them" do
     post "/camelized_props/enumerated",
          params: { mediaItem: { mediaId: 1, createdAt: "2026-09-21" } },
