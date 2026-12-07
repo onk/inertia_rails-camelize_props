@@ -11,9 +11,7 @@ module InertiaRails
     # names to, and nowhere else.
     module Controller
       def self.install(controller = ::ActionController::Base)
-        controller.before_action do
-          Controller.rename(request) if inertia_configuration.camelize_props && request.inertia?
-        end
+        controller.prepend(self)
       end
 
       # The query string is left alone, since the client writes it into the
@@ -24,6 +22,9 @@ module InertiaRails
         # `parameters` merges the body with the query string and the path
         # parameters once, and keeps the result.
         request.delete_header("action_dispatch.request.parameters")
+      rescue ActionDispatch::Http::Parameters::ParseError
+        # Left to be raised again inside `ActionController::Rescue`, which runs
+        # the `rescue_from` handlers.
       end
 
       # A name that is not camelCase is dropped, so the action is reached under
@@ -50,6 +51,14 @@ module InertiaRails
         end
       end
       private_class_method :underscore_value
+
+      private
+
+      # Renames before `ParamsWrapper` reads the parameters.
+      def process_action(...)
+        Controller.rename(request) if inertia_configuration.camelize_props && request.inertia?
+        super
+      end
     end
   end
 end
