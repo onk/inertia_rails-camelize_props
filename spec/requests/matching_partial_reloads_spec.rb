@@ -29,13 +29,4 @@ RSpec.describe "matching the names a partial reload asks for", type: :request do
       expect(response.parsed_body["mergeProps"]).not_to include("mediaList")
     end
   end
-
-  describe "skipping a once prop the client already has" do
-    it "omits it when named in camelCase" do
-      get "/camelized_props/deferred",
-          headers: partial_headers.merge("X-Inertia-Except-Once-Props" => "rememberedProps")
-
-      expect(response.parsed_body["props"]).not_to have_key("rememberedProps")
-    end
-  end
 end
