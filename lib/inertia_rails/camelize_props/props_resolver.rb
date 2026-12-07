@@ -12,14 +12,26 @@ module InertiaRails
         resolver.prepend(self)
       end
 
+      # The fields a prop's `match_on:`, `append:` and `prepend:` name inside
+      # its value are joined to its path as they were written.
+      FIELD_PATHS = %i[mergeProps prependProps matchPropsOn].freeze
+
       # A value is not walked into once it is evaluated, such as the hash a
       # deferred prop returns, so the names inside it are camelized here.
       def resolve
         props, metadata = super
-        camelize_props? ? [Naming.deep(props), metadata] : [props, metadata]
+        return [props, metadata] unless camelize_props?
+
+        [Naming.deep(props), camelize_field_paths(metadata)]
       end
 
       private
+
+      def camelize_field_paths(metadata)
+        metadata.to_h do |name, paths|
+          [name, FIELD_PATHS.include?(name) ? paths.map { |path| Naming.path(path) } : paths]
+        end
+      end
 
       def deep_transform_props(props, prefix = "", **)
         props = props.transform_keys { |name| Naming.key(name) } if camelize_props?
