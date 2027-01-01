@@ -16,4 +16,5 @@ Rails.application.routes.draw do
   get "camelized_props/scrolling" => "camelized_props#scrolling"
   get "shared_props" => "shared_props#index"
   post "media_items" => "media_items#create"
+  get "recorded_props" => "recorded_props#show"
 end
