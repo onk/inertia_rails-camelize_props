@@ -13,7 +13,8 @@ class RecordedPropsController < ApplicationController
   def show
     render inertia: "TestComponent", props: {
       user_profile: { first_name: InertiaRails.always { "onk" } },
-      profile_card: ProfileCardSerializer.new
+      profile_card: ProfileCardSerializer.new,
+      api_key: "a secret"
     }
   end
 end

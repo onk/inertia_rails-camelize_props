@@ -26,6 +26,29 @@ RSpec.describe "recording a request in DevTools", type: :request do
     expect(recorded_entry.dig("http", "requestBody", "value")).to eq("mediaItem" => { "mediaId" => "1" })
   end
 
+  describe "masking a value whose underscored name is to be redacted" do
+    let(:body) { { user: { apiKey: "a secret" } } }
+    let(:masked) { { "user" => { "apiKey" => "[REDACTED]" } } }
+
+    it "masks it in a form body" do
+      post "/camelized_props/echoed", params: body, headers: { "X-Inertia" => "true" }
+
+      expect(recorded_entry.dig("http", "requestBody", "value")).to eq(masked)
+    end
+
+    it "masks it in a JSON body" do
+      post "/camelized_props/echoed", params: body, headers: { "X-Inertia" => "true" }, as: :json
+
+      expect(recorded_entry.dig("http", "requestBody", "value")).to eq(masked)
+    end
+
+    it "masks it in the props" do
+      get "/recorded_props", headers: { "X-Inertia" => "true" }
+
+      expect(recorded_entry.dig("propValues", "apiKey")).to eq("[REDACTED]")
+    end
+  end
+
   describe "linking a prop to where it is declared" do
     let(:controller_file) { Rails.root.join("app/controllers/recorded_props_controller.rb").to_s }
 
