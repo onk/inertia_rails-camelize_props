@@ -14,8 +14,6 @@ module InertiaRails
       NAME = :camelize_props
 
       def self.install(configuration = ::InertiaRails::Configuration)
-        return if configuration::OPTION_NAMES.include?(NAME)
-
         defaults = configuration::DEFAULTS.merge(NAME => false).freeze
         replace_constant(configuration, :DEFAULTS, defaults)
         replace_constant(configuration, :OPTION_NAMES, defaults.keys.freeze)

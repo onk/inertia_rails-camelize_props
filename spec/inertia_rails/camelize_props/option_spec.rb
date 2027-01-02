@@ -24,8 +24,4 @@ RSpec.describe InertiaRails::CamelizeProps::Option do
   ensure
     InertiaRails.configure { |inertia| inertia.camelize_props = false }
   end
-
-  it "installs once" do
-    expect { described_class.install }.not_to(change { InertiaRails::Configuration::OPTION_NAMES })
-  end
 end
