@@ -18,6 +18,12 @@ RSpec.describe "matching the names a partial reload asks for", type: :request do
     it "omits the props excepted by their camelCase names" do
       expect(props_for("X-Inertia-Partial-Except" => "mediaList")).to contain_exactly("currentUser", "posts")
     end
+
+    it "returns a name inside what a prop returns, asked for by its camelCase path, and nothing beside it" do
+      get "/camelized_props/nested", headers: partial_headers.merge("X-Inertia-Partial-Data" => "userProfile.firstName")
+
+      expect(response.parsed_body["props"]).to eq("userProfile" => { "firstName" => "onk" })
+    end
   end
 
   describe "resetting a merge prop" do

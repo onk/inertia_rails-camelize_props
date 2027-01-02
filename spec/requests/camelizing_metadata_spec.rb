@@ -48,6 +48,14 @@ RSpec.describe "camelizing the page metadata", type: :request do
     end
   end
 
+  describe "live prop names" do
+    it "camelizes the names of the props a page subscribes to" do
+      get "/camelized_props/live", headers: headers
+
+      expect(response.parsed_body["liveProps"].keys).to eq(%w[userStats])
+    end
+  end
+
   describe "rescued prop names" do
     it "camelizes the name of a prop that failed to resolve" do
       get "/camelized_props/rescued", headers: headers.merge(

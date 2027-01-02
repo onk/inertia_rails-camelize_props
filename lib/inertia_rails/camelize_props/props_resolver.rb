@@ -16,8 +16,14 @@ module InertiaRails
       # its value are joined to its path as they were written.
       FIELD_PATHS = %i[mergeProps prependProps matchPropsOn].freeze
 
-      # A value is not walked into once it is evaluated, such as the hash a
-      # deferred prop returns, so the names inside it are camelized here.
+      # `resolve_entries` below reads these private constants of Inertia Rails
+      # by their bare names.
+      PLAIN_CLASSES = ::InertiaRails::PropsResolver.const_get(:PLAIN_CLASSES)
+      SKIP = ::InertiaRails::PropsResolver.const_get(:SKIP)
+
+      # The walk passes some values over: an array holding only plain data goes
+      # out as it is, and an object the walk does not resolve, such as a record,
+      # as its `as_json`. The names inside them are camelized here.
       def resolve
         props, metadata = super
         return [props, metadata] unless camelize_props?
@@ -33,9 +39,31 @@ module InertiaRails
         end
       end
 
-      def deep_transform_props(props, prefix = "", **)
-        props = props.transform_keys { |name| Naming.key(name) } if camelize_props?
-        super
+      # Each key of a hash is both the name its prop is sent under and a part
+      # of its path, so camelizing the key before its first use names the
+      # props, the paths in the metadata, the props a partial reload selects
+      # and the paths DevTools lists alike.
+      #
+      # This is `resolve_entries` of Inertia Rails with the `prop_key` line
+      # added.
+      def resolve_entries(hash, selection)
+        plain_leaves = @recorder.nil? && selection == :all
+        props = {}
+        hash.each do |key, value|
+          key = prop_key(key)
+          # With only=rows.0.name, rows[1] still appears as {} unless it has a direct InertiaRails.always prop.
+          next if selection == :none && !value.is_a?(AlwaysProp)
+
+          next props[key] = value if plain_leaves && PLAIN_CLASSES[value.class]
+
+          prop = at(key) { resolve_prop(value) }
+          props[key] = prop unless prop.equal?(SKIP)
+        end
+        props
+      end
+
+      def prop_key(key)
+        camelize_props? ? Naming.key(key) : key
       end
 
       # Inertia Rails builds the resolver without its configuration, so the

@@ -9,6 +9,9 @@ Style/StringLiterals:
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
 
+Metrics/CyclomaticComplexity:
+  Max: 8
+
 Metrics/BlockLength:
   Exclude:
     - "*.gemspec"
