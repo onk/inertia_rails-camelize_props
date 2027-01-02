@@ -64,9 +64,11 @@ A page also names props outside of `props`, in the metadata that tells the clien
 }
 ```
 
-The rest of that metadata is `prependProps`, `deepMergeProps`, `matchPropsOn`, `deferredProps`, `onceProps`, `rescuedProps` and `sharedProps`.
+The rest of that metadata is `prependProps`, `deepMergeProps`, `matchPropsOn`, `deferredProps`, `onceProps`, `liveProps`, `rescuedProps` and `sharedProps`.
 
 What is left alone names no prop: the group a deferred prop is batched under, the query parameter a scroll prop paginates with, and a `once` key you supplied yourself.
+
+The props `InertiaRails.broadcast` pushes to live props are converted the same way. A broadcast does not read a controller's `inertia_config`, even when called from one, so it follows the global setting.
 
 ### Requests
 

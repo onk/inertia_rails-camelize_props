@@ -11,6 +11,12 @@ class CamelizedPropsController < ApplicationController
     }
   end
 
+  def nested
+    render inertia: "TestComponent", props: {
+      user_profile: -> { { first_name: "onk", recent_posts: -> { raise "recent_posts was evaluated" } } }
+    }
+  end
+
   def meta_tagged
     inertia_meta.add(name: "description", content: "the media you are watching")
 
@@ -64,6 +70,10 @@ class CamelizedPropsController < ApplicationController
       remembered_props: InertiaRails.once { {} },
       keyed_props: InertiaRails.once(key: "a_key_of_its_own") { {} }
     }
+  end
+
+  def live
+    render inertia: "TestComponent", props: { user_stats: InertiaRails.live("stats") { {} } }
   end
 
   def rescued
