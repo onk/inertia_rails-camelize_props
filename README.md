@@ -68,6 +68,8 @@ The rest of that metadata is `prependProps`, `deepMergeProps`, `matchPropsOn`, `
 
 What is left alone names no prop: the group a deferred prop is batched under, the query parameter a scroll prop paginates with, and a `once` key you supplied yourself.
 
+The props `InertiaRails.broadcast` pushes to live props are converted the same way. A broadcast does not read a controller's `inertia_config`, even when called from one, so it follows the global setting.
+
 ### Requests
 
 The client sends back the names it was given, in the body of a request and in the partial reload headers.
