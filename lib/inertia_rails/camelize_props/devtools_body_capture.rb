@@ -8,10 +8,6 @@ module InertiaRails
     # Records the body of a renamed request as it was sent, as DevTools records
     # every other request.
     module DevtoolsBodyCapture
-      def self.install(body_capture = ::InertiaRails::Devtools::BodyCapture)
-        body_capture.prepend(self)
-      end
-
       def initialize(request, controller:)
         original = request.get_header(Controller::ORIGINAL_REQUEST_PARAMETERS)
         super(original ? OriginalRequest.new(request, original) : request, controller: controller)
@@ -28,4 +24,6 @@ module InertiaRails
       end
     end
   end
+
+  Devtools::BodyCapture.prepend(CamelizeProps::DevtoolsBodyCapture)
 end

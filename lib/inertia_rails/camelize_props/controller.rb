@@ -14,10 +14,6 @@ module InertiaRails
       # request as it was sent.
       ORIGINAL_REQUEST_PARAMETERS = "inertia_rails_camelize_props.original_request_parameters"
 
-      def self.install(controller = ::ActionController::Base)
-        controller.prepend(self)
-      end
-
       # The query string is left alone, since the client writes it into the
       # address bar and the same URL comes back from a bookmark without
       # `X-Inertia`. Path parameters are named by the routes.
@@ -67,4 +63,6 @@ module InertiaRails
       end
     end
   end
+
+  ActiveSupport.on_load(:action_controller_base) { prepend CamelizeProps::Controller }
 end

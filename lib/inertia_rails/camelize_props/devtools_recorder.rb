@@ -8,10 +8,6 @@ module InertiaRails
     # Records where each prop is declared under its camelCase name, as the props
     # DevTools lists are named.
     module DevtoolsRecorder
-      def self.install(recorder = ::InertiaRails::Devtools::Recorder)
-        recorder.prepend(self)
-      end
-
       def share_resolved(data, result)
         result = result.transform_keys { |name| Naming.key(name) } if camelize_props? && result.is_a?(Hash)
         super
@@ -38,4 +34,6 @@ module InertiaRails
       end
     end
   end
+
+  Devtools::Recorder.prepend(CamelizeProps::DevtoolsRecorder)
 end

@@ -12,17 +12,3 @@ require_relative "camelize_props/flash"
 require_relative "camelize_props/live_broadcast"
 require_relative "camelize_props/props_resolver"
 require_relative "camelize_props/renderer"
-
-InertiaRails::CamelizeProps::Option.install
-ActiveSupport.on_load(:action_controller_base) do
-  InertiaRails::CamelizeProps::Controller.install(self)
-  InertiaRails::CamelizeProps::Flash.install(self)
-end
-
-InertiaRails::CamelizeProps::PropsResolver.install
-InertiaRails::CamelizeProps::Renderer.install
-InertiaRails::CamelizeProps::DevtoolsBodyCapture.install
-InertiaRails::CamelizeProps::DevtoolsRecorder.install
-InertiaRails::CamelizeProps::DevtoolsRedaction.install
-InertiaRails::CamelizeProps::DevtoolsSourceLocator.install
-InertiaRails::CamelizeProps::LiveBroadcast.install

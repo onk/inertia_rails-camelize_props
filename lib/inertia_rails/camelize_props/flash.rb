@@ -4,10 +4,6 @@ module InertiaRails
   module CamelizeProps
     # Names the keys the client reads the flash by in camelCase.
     module Flash
-      def self.install(controller = ::ActionController::Base)
-        controller.prepend(self)
-      end
-
       private
 
       def inertia_collect_flash_data
@@ -16,4 +12,6 @@ module InertiaRails
       end
     end
   end
+
+  ActiveSupport.on_load(:action_controller_base) { prepend CamelizeProps::Flash }
 end

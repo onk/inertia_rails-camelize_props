@@ -7,10 +7,6 @@ module InertiaRails
     # Finds the line a key is written on by its camelCase name too, which is the
     # name a camelizing controller looks it up by.
     module DevtoolsSourceLocator
-      def self.install(source_locator = ::InertiaRails::Devtools::SourceLocator)
-        source_locator.singleton_class.prepend(self)
-      end
-
       private
 
       # A name as it is written wins over a camelCase name it collides with.
@@ -20,4 +16,6 @@ module InertiaRails
       end
     end
   end
+
+  Devtools::SourceLocator.singleton_class.prepend(CamelizeProps::DevtoolsSourceLocator)
 end

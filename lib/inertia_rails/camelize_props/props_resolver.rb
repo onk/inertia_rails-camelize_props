@@ -8,10 +8,6 @@ module InertiaRails
     # is built from the name the client is given, and a partial reload is
     # matched against the names it was given.
     module PropsResolver
-      def self.install(resolver = ::InertiaRails::PropsResolver)
-        resolver.prepend(self)
-      end
-
       # The fields a prop's `match_on:`, `append:` and `prepend:` name inside
       # its value are joined to its path as they were written.
       FIELD_PATHS = %i[mergeProps prependProps matchPropsOn].freeze
@@ -75,4 +71,6 @@ module InertiaRails
       end
     end
   end
+
+  PropsResolver.prepend(CamelizeProps::PropsResolver)
 end

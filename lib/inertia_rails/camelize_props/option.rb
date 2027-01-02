@@ -13,13 +13,6 @@ module InertiaRails
     module Option
       NAME = :camelize_props
 
-      def self.install(configuration = ::InertiaRails::Configuration)
-        defaults = configuration::DEFAULTS.merge(NAME => false).freeze
-        replace_constant(configuration, :DEFAULTS, defaults)
-        replace_constant(configuration, :OPTION_NAMES, defaults.keys.freeze)
-        define_accessors(configuration)
-      end
-
       def self.replace_constant(configuration, name, value)
         configuration.send(:remove_const, name)
         configuration.const_set(name, value)
@@ -33,6 +26,11 @@ module InertiaRails
         configuration.define_method(:"#{NAME}=") { |value| @options[NAME] = value }
       end
       private_class_method :define_accessors
+
+      defaults = Configuration::DEFAULTS.merge(NAME => false).freeze
+      replace_constant(Configuration, :DEFAULTS, defaults)
+      replace_constant(Configuration, :OPTION_NAMES, defaults.keys.freeze)
+      define_accessors(Configuration)
     end
   end
 end
