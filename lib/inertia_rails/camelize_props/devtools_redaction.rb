@@ -8,10 +8,6 @@ module InertiaRails
     # `redact_keys` and `filter_parameters` are written in snake_case while the
     # client sends and is given camelCase names.
     module DevtoolsRedaction
-      def self.install(redaction = ::InertiaRails::Devtools::Redaction)
-        redaction.singleton_class.prepend(self)
-      end
-
       private
 
       # Filtering the underscored copy with the same filter keeps what it
@@ -54,4 +50,6 @@ module InertiaRails
       end
     end
   end
+
+  Devtools::Redaction.singleton_class.prepend(CamelizeProps::DevtoolsRedaction)
 end

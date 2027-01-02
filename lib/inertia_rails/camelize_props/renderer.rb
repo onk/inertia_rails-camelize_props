@@ -7,10 +7,6 @@ module InertiaRails
     # Names the shared props the page reports in camelCase, as the props
     # themselves are named.
     module Renderer
-      def self.install(renderer = ::InertiaRails::Renderer)
-        renderer.prepend(self)
-      end
-
       private
 
       def extract_shared_keys(shared_props)
@@ -19,4 +15,6 @@ module InertiaRails
       end
     end
   end
+
+  Renderer.prepend(CamelizeProps::Renderer)
 end

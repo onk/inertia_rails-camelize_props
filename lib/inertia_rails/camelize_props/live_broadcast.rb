@@ -11,10 +11,6 @@ module InertiaRails
     # A broadcast does not read a controller's `inertia_config`, even when
     # called from one, so it follows the global setting.
     module LiveBroadcast
-      def self.install(broadcast = ::InertiaRails::LiveBroadcast)
-        broadcast.singleton_class.prepend(self)
-      end
-
       private
 
       def pushed(props)
@@ -25,4 +21,6 @@ module InertiaRails
       end
     end
   end
+
+  LiveBroadcast.singleton_class.prepend(CamelizeProps::LiveBroadcast)
 end
